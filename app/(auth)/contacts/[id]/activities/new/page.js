@@ -12,6 +12,7 @@ export default function NewActivityPage({ params }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [contact, setContact] = useState(null);
+  const contactId = params?.id;
   
   // Rediriger vers la page de connexion si l'utilisateur n'est pas connecté
   if (status === 'unauthenticated') {
@@ -21,10 +22,10 @@ export default function NewActivityPage({ params }) {
   
   // Charger les données du contact
   useEffect(() => {
-    if (status === 'authenticated') {
+    if (status === 'authenticated' && contactId) {
       const fetchContact = async () => {
         try {
-          const response = await fetch(`/api/contacts/${params.id}`);
+          const response = await fetch(`/api/contacts/${contactId}`);
           
           if (!response.ok) {
             throw new Error('Contact non trouvé');
@@ -41,7 +42,7 @@ export default function NewActivityPage({ params }) {
       
       fetchContact();
     }
-  }, [params.id, status]);
+  }, [contactId, status]);
   
   // Afficher un indicateur de chargement pendant la vérification de la session ou le chargement des données
   if (status === 'loading' || isLoading) {
@@ -86,7 +87,7 @@ export default function NewActivityPage({ params }) {
       date: formData.get('date'),
       notes: formData.get('notes'),
       status: 'TODO',
-      contactId: params.id
+      contactId: contactId
     };
     
     try {
@@ -103,7 +104,7 @@ export default function NewActivityPage({ params }) {
         throw new Error(errorData.message || 'Une erreur est survenue lors de la création de l\'activité');
       }
       
-      router.push(`/contacts/${params.id}?activity_created=1`);
+      router.push(`/contacts/${contactId}?activity_created=1`);
       router.refresh();
     } catch (error) {
       setError(error.message);
@@ -116,7 +117,7 @@ export default function NewActivityPage({ params }) {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Nouvelle activité pour {contact?.name}</h1>
         <Link 
-          href={`/contacts/${params.id}`} 
+          href={`/contacts/${contactId}`} 
           className="text-gray-600 hover:text-gray-900"
         >
           Retour au contact
@@ -199,7 +200,7 @@ export default function NewActivityPage({ params }) {
           
           <div className="flex justify-end space-x-3">
             <Link 
-              href={`/contacts/${params.id}`} 
+              href={`/contacts/${contactId}`} 
               className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
             >
               Annuler
