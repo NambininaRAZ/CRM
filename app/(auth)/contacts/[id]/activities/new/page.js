@@ -1,18 +1,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 
-export default function NewActivityPage({ params }) {
+export default function NewActivityPage() {
   const router = useRouter();
+  const routeParams = useParams();
   const { data: session, status } = useSession();
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [contact, setContact] = useState(null);
-  const contactId = params?.id;
+  const contactId = routeParams?.id;
   
   // Rediriger vers la page de connexion si l'utilisateur n'est pas connecté
   if (status === 'unauthenticated') {
